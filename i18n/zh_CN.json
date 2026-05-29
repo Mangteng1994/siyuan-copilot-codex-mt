@@ -1,0 +1,949 @@
+{
+    "settings": {
+        "settingsPanel": "设置面板",
+        "settingsGroup": {
+            "ai": "AI 设置",
+            "aiPlatform": "AI 平台配置",
+            "systemPrompt": "系统提示词",
+            "platformManagement": "平台管理",
+            "displayAndOperation": "显示与操作",
+            "noteExport": "对话导出",
+            "sessionManagement": "会话管理",
+            "codexCli": "Codex CLI",
+            "group1": "页签1",
+            "group2": "页签2",
+            "reset": "重置设置"
+        },
+        "codex": {
+            "title": "Codex CLI（本地）",
+            "enabled": {
+                "title": "启用 Codex CLI",
+                "description": "使用本机 Codex CLI 作为侧边栏引擎（`codex exec --json`），并复用本地 `~/.codex` 的 MCP",
+                "fixed": "当前插件为 Codex-only，已固定启用。"
+            },
+            "cliPath": {
+                "title": "Codex 路径",
+                "description": "Windows 通常为 `C:\\\\Users\\\\<你>\\\\AppData\\\\Roaming\\\\npm\\\\codex.cmd`；留空则尝试使用 PATH 中的 `codex`"
+            },
+            "detectCliPath": "自动探测",
+            "notFoundInPath": "未找到 codex，请确认已安装并在 PATH 中可用",
+            "detectCliFailed": "自动探测失败，请手动填写 codex 路径",
+            "workingDir": {
+                "title": "工作目录（--cd）",
+                "description": "Codex 的工作根目录（`-C/--cd`）。建议指向你的思源 workspace 目录"
+            },
+            "skipGitRepoCheck": {
+                "title": "允许非 Git 目录",
+                "description": "自动添加 `--skip-git-repo-check`（思源 workspace 通常不是 Git 仓库）"
+            },
+            "diffPreferGit": {
+                "title": "Diff 优先使用 git",
+                "description": "在差异弹窗中优先用 `git diff` 生成差异（需要系统安装 git），失败时会自动回退到内置 diff"
+            },
+            "git": {
+                "cliPath": {
+                    "title": "Git 路径",
+                    "description": "留空则使用 PATH 中的 `git`；也可填写绝对路径（如 `C:\\\\Program Files\\\\Git\\\\bin\\\\git.exe`）"
+                },
+                "detectCliPath": "自动探测",
+                "notFoundInPath": "未找到 git，请确认已安装并在 PATH 中可用",
+                "detectCliFailed": "自动探测失败，请手动填写 git 路径",
+                "repoDir": {
+                    "title": "Git 仓库目录",
+                    "description": "留空则使用 Codex 工作目录（--cd）"
+                },
+                "remote": {
+                    "title": "Git Remote",
+                    "description": "Remote 名称与 URL（可选）。GitHub/Gitee 都可用"
+                },
+                "branch": {
+                    "title": "默认分支（可选）",
+                    "description": "用于 Pull/Push 的分支名；留空则使用当前分支/上游配置"
+                },
+                "syncScope": {
+                    "title": "同步范围",
+                    "description": "控制 Git 同步会 add/commit 的文件范围。选“仅笔记内容”后，只同步 `.sy` 与 `assets`，不会把整个仓库都提交。",
+                    "options": {
+                        "notes": "仅笔记内容（.sy + assets）",
+                        "repo": "整个仓库（git add -A）"
+                    }
+                },
+                "pullRebase": {
+                    "title": "Pull 使用 rebase",
+                    "description": "执行 `git pull --rebase`（避免产生额外 merge commit）"
+                },
+                "pullAutostash": {
+                    "title": "Pull 自动暂存本地改动",
+                    "description": "rebase pull 时自动追加 `--autostash`，避免因未暂存改动导致 pull 失败"
+                },
+                "autoSyncEnabled": {
+                    "title": "自动同步（可选）",
+                    "description": "开启后：打开 Git 同步对话框会自动执行一键同步（失败会给出指引）。也支持用环境变量 `SIYUAN_CODEX_GIT_AUTO_SYNC=1` 强制开启"
+                },
+                "autoCommitMessage": {
+                    "title": "自动提交信息（可选）",
+                    "description": "一键同步需要自动提交时使用。留空会自动生成；也支持环境变量 `SIYUAN_CODEX_GIT_COMMIT_MESSAGE`"
+                }
+            },
+            "runMode": {
+                "title": "执行权限",
+                "description": "控制 Codex 执行命令与写文件权限（注意：MCP 工具调用不受该开关直接限制）",
+                "options": {
+                    "readOnly": "只读（推荐）",
+                    "workspaceWrite": "工作区可写",
+                    "fullyOpen": "完全放开（危险）"
+                },
+                "fullyOpenWarning": "完全放开模式会跳过审批与沙箱，风险极高（可能误改/泄露/执行本机命令）。请仅在你明确理解风险且环境可控时启用。"
+            },
+            "skills": {
+                "enabled": {
+                    "title": "启用 Skills 注入",
+                    "description": "将扫描到的 skills 列表注入到 Codex 系统提示词"
+                },
+                "includePlugin": {
+                    "title": "包含插件内置 Skills",
+                    "description": "关闭后仅使用工作目录 `skills/`，不包含 `plugin/skills/`"
+                },
+                "maxCount": {
+                    "title": "Skills 注入上限",
+                    "description": "限制注入提示词的 skills 数量（1-100）"
+                },
+                "editor": {
+                    "title": "Skills 编辑",
+                    "description": "按技能逐条覆盖注入提示词中的名称与说明",
+                    "count": "共 ${count} 个技能",
+                    "selectPlaceholder": "请选择 Skill",
+                    "refresh": "刷新技能",
+                    "refreshing": "刷新中...",
+                    "refreshed": "Skills 已刷新（${count}）",
+                    "refreshFailed": "Skills 刷新失败：${error}",
+                    "empty": "未读取到技能，请检查工作目录下是否存在 skills/",
+                    "sourceLabel": "来源",
+                    "defaultDescriptionLabel": "默认说明",
+                    "nameLabel": "显示名称",
+                    "descriptionLabel": "显示说明",
+                    "namePlaceholder": "覆盖名称（留空使用默认）",
+                    "descriptionPlaceholder": "覆盖说明（留空使用默认）",
+                    "save": "保存",
+                    "reset": "恢复默认"
+                }
+            },
+            "promptTemplate": {
+                "title": "Codex 推荐提示词",
+                "description": "将系统提示词重置为当前 Codex 优化模板",
+                "apply": "应用模板",
+                "applied": "已应用 Codex 推荐提示词模板"
+            },
+            "modelOverride": {
+                "title": "模型覆盖（可选）",
+                "description": "传给 `codex exec --model`，为空则使用本地 `~/.codex/config.toml` 默认配置"
+            },
+            "siyuanApiUrl": {
+                "title": "SiYuan API 地址",
+                "description": "用于 `siyuan-mcp` 连接思源（默认 `http://127.0.0.1:6806`）"
+            },
+            "siyuanApiToken": {
+                "title": "SiYuan API Token",
+                "description": "用于 `siyuan-mcp` 调用思源 API（不会写入命令行参数，仅通过环境变量传递）"
+            }
+        },
+        "ai": {
+            "provider": {
+                "title": "AI 平台",
+                "description": "选择要使用的AI服务提供商"
+            },
+            "apiKey": {
+                "title": "API Key",
+                "description": "输入你的 API 密钥"
+            },
+            "customApiUrl": {
+                "title": "自定义 API 地址（可选）",
+                "description": "仅在选择\"自定义 API\"时需要。以 / 结尾忽略 v1 版本，以 # 结尾强制使用输入地址"
+            },
+            "fetchModels": {
+                "title": "获取模型列表",
+                "description": "点击按钮从API获取可用的模型列表",
+                "label": "获取模型",
+                "loading": "获取中..."
+            },
+            "model": {
+                "title": "模型",
+                "description": "选择要使用的模型"
+            },
+            "temperature": {
+                "title": "温度 (Temperature)",
+                "description": "控制生成文本的随机性，范围 0-1"
+            },
+            "maxTokens": {
+                "title": "最大 Tokens",
+                "description": "限制生成的最大 token 数量"
+            },
+            "systemPrompt": {
+                "title": "系统提示词",
+                "description": "与当前 Codex 工作目录下的 AGENTS.md 双向同步（仅工作目录，不是全局）",
+                "placeholder": "未填写时会自动在工作目录生成 AGENTS.md 模板"
+            },
+            "providerConfig": {
+                "hint": {
+                    "title": "平台配置说明",
+                    "description": "为每个AI平台配置API Key，然后获取并添加模型。支持每个平台配置多个模型，每个模型可以设置独立的参数。"
+                }
+            }
+        },
+        "sendMessageShortcut": {
+            "title": "发送消息快捷键",
+            "description": "选择发送消息的快捷键方式",
+            "options": {
+                "ctrlEnter": "Ctrl + Enter发送，Enter换行",
+                "enter": "Enter发送，Shift + Enter换行"
+            }
+        },
+        "messageFontSize": {
+            "title": "消息字体大小",
+            "description": "调整消息内容的字体大小（默认12px）"
+        },
+        "exportNotebook": {
+            "title": "导出笔记本",
+            "description": "选择保存会话的默认笔记本",
+            "placeholder": "-- 请选择笔记本 --"
+        },
+        "exportDefaultPath": {
+            "title": "全局保存文档位置",
+            "description": "设置保存会话的默认路径，支持sprig语法，如 /{{now | date \"2006/200601\"}}/",
+            "placeholder": "留空则使用当前文档路径"
+        },
+        "textinput": {
+            "title": "文本输入",
+            "description": "请输入文本内容",
+            "value": "默认文本内容"
+        },
+        "slider": {
+            "title": "滑块设置",
+            "description": "拖动滑块调整数值"
+        },
+        "checkbox": {
+            "title": "启用功能",
+            "description": "选中以启用此功能"
+        },
+        "textarea": {
+            "title": "文本区域",
+            "description": "多行文本输入区域",
+            "placeholder": "在此输入您的文本...",
+            "value": "默认文本内容"
+        },
+        "hint": {
+            "title": "💡重要提示",
+            "description": "这是一个提示信息，用于向用户提供重要信息。"
+        },
+        "select": {
+            "title": "选择选项",
+            "description": "从下拉列表中选择一个选项",
+            "options": {
+                "option1": "选项 1",
+                "option2": "选项 2",
+                "option3": "选项 3"
+            }
+        },
+        "reset": {
+            "title": "重置设置",
+            "description": "重置所有设置为默认值",
+            "label": "重置",
+            "confirm": "确定要将所有设置重置为默认值吗？",
+            "confirmMessage": "确定要将所有设置重置为默认值吗？此操作无法撤销。",
+            "message": "已重置所有设置为默认值"
+        },
+        "autoRenameSession": {
+            "title": "会话自动重命名",
+            "description": "在首次发送消息时，自动使用AI生成会话标题",
+            "modelTitle": "重命名模型",
+            "modelDescription": "选择用于生成会话标题的 Codex 模型（通过 Codex CLI 调用）",
+            "selectProvider": "-- 选择平台 --",
+            "selectModel": "-- 选择 Codex 模型 --",
+            "promptTitle": "自定义提示词",
+            "promptDescription": "自定义生成会话标题的提示词，使用 {message} 作为用户消息的占位符",
+            "promptPlaceholder": "请根据以下用户消息生成一个简洁的会话标题（不超过20个字，不要使用引号）：\n\n{message}"
+        },
+        "openLinksInWebView": {
+            "title": "在 WebView 中打开链接",
+            "description": "点击思源笔记中的 https 链接时，在内置 WebView 标签页中打开，而不是外部浏览器"
+        },
+        "translate": {
+            "temperature": {
+                "title": "翻译 Temperature",
+                "description": "翻译专用的 temperature 参数（0-2），为空则使用模型默认值。值越小，翻译越准确一致；值越大，翻译越灵活多样"
+            },
+            "prompt": {
+                "title": "翻译提示词",
+                "description": "翻译时使用的提示词模板，${content} 会被替换为要翻译的内容",
+                "placeholder": "输入翻译提示词模板..."
+            }
+        }
+    },
+    "aiSidebar": {
+        "title": "Codex",
+        "unsaved": "未保存",
+        "unsavedChanges": "有未保存的更改",
+        "mode": {
+            "label": "模式",
+            "ask": "问答模式",
+            "edit": "编辑模式",
+            "agent": "Agent模式",
+            "codex": "Codex模式",
+            "autoApprove": "自动批准",
+            "askDescription": "仅进行问答，不修改笔记内容",
+            "editDescription": "AI可以直接编辑思源笔记内容",
+            "agentDescription": "AI可以使用工具自主完成复杂任务",
+            "selectTools": "选择工具"
+        },
+        "agent": {
+            "tools": "工具",
+            "selectTools": "选择工具",
+            "toolsSelected": "已选工具",
+            "toolCall": "工具调用",
+            "toolCallCompleted": "工具调用完成",
+            "toolCallFailed": "工具调用失败",
+            "viewResult": "查看结果",
+            "hideResult": "隐藏结果"
+        },
+        "codex": {
+            "modelOverride": "模型",
+            "modelOverridePlaceholder": "留空使用默认",
+            "toolCheck": "工具自检",
+            "toolCheckRunning": "自检中...",
+            "toolCheckSuccess": "Codex 工具自检完成，共 {count} 个工具",
+            "toolCheckFailed": "Codex 工具自检失败：{error}",
+            "toolCheckReportTitle": "Codex 工具自检",
+            "toolCheckPassed": "通过",
+            "toolCheckFailedShort": "失败",
+            "toolCount": "工具数量",
+            "nativeContextUsage": "上下文 {percent}%（原生）",
+            "nativeContextUsageTitle": "Codex 原生返回的上下文占用：{source}",
+            "refreshModels": "拉取",
+            "refreshModelsLoading": "拉取中...",
+            "modelsRefreshed": "Codex 本地模型已更新（{count}）",
+            "refreshModelsFailed": "拉取 Codex 模型失败：{error}",
+            "modelLoadError": "本地模型读取错误：{error}",
+            "queue": {
+                "enqueued": "已加入发送队列（第 {index} 条）",
+                "readyHint": "检测到新草稿：点击发送将加入队列（不会中断当前任务）",
+                "emptyHint": "当前任务运行中：先输入新内容再点发送可加入队列；若要停止请点右侧暂停按钮",
+                "cleared": "已清空发送队列（{count} 条）",
+                "removed": "已移除 1 条队列消息（剩余 {count} 条）",
+                "panelTitle": "发送队列（{count}）",
+                "clearAll": "清空队列",
+                "removeItem": "移除该条队列消息",
+                "nonTextDraft": "非文本草稿",
+                "attachmentsMeta": "附件 {count}",
+                "contextDocsMeta": "上下文 {count}"
+            }
+        },
+        "empty": {
+            "title": "开始对话",
+            "hint": "你可以向AI助手提问，或者拖拽文件到这里进行分析",
+            "greeting": "开始与 AI 对话吧！"
+        },
+        "messages": {
+            "user": "用户",
+            "assistant": "助手",
+            "system": "系统",
+            "thinking": "思考过程",
+            "streamingIndicator": "正在生成...",
+            "interrupted": "[生成已中断]",
+            "newMessages": "新消息",
+            "messageCount": "条消息"
+        },
+        "actions": {
+            "copy": "复制",
+            "copyMessage": "复制消息",
+            "copyAsMarkdown": "复制为 Markdown",
+            "copyMarkdownDefault": "复制（Markdown，默认）",
+            "copyPlainText": "复制（纯文本）",
+            "copyRichText": "复制（富文本）",
+            "copyAllChat": "复制全部对话",
+            "copyImage": "复制图片",
+            "download": "下载",
+            "downloadImage": "下载图片",
+            "viewImage": "查看图片",
+            "copyImageUrl": "复制图片 URL",
+            "copyWebMarkdown": "复制网页 Markdown",
+            "copyFileContent": "复制文件内容",
+            "copyBefore": "复制修改前",
+            "copyAfter": "复制修改后",
+            "copyPatch": "复制 Patch",
+            "copyOldContent": "复制修改前的内容",
+            "copyNewContent": "复制修改后的内容",
+            "clear": "清空对话",
+            "settings": "打开设置",
+            "upload": "上传文件",
+            "search": "搜索并添加文档",
+            "addWebLink": "添加网页链接",
+            "openInTab": "在页签打开",
+            "openInNewWindow": "在新窗口打开",
+            "send": "发送",
+            "queue": "加入队列",
+            "stop": "停止",
+            "scrollToBottom": "回到底部",
+            "editMessage": "编辑消息",
+            "deleteMessage": "删除消息",
+            "regenerate": "重新生成",
+            "resend": "重新发送",
+            "save": "保存",
+            "saveToNote": "保存到笔记",
+            "cancel": "取消",
+            "applyEdit": "应用编辑",
+            "rejectEdit": "拒绝",
+            "viewDiff": "查看差异",
+            "applied": "已应用",
+            "rejected": "已拒绝",
+            "gitSync": "Git 同步"
+        },
+        "codeBlock": {
+            "copyCode": "复制代码",
+            "wrapOn": "开启换行",
+            "wrapOff": "关闭换行",
+            "expand": "展开",
+            "collapse": "收起"
+        },
+        "git": {
+            "title": "Git 同步",
+            "authTip": "建议使用 SSH remote（git@...）或系统凭据管理器，避免把 Token 写进 URL。",
+            "useWorkingDir": "用工作目录",
+            "setRemote": "设置 Remote",
+            "branchOptional": "可选，留空用当前分支",
+            "commitMessage": "Commit",
+            "commitPlaceholder": "输入 commit message",
+            "scope": "范围",
+            "scopeNotes": "仅笔记",
+            "scopeRepo": "整个仓库",
+            "status": "Status",
+            "init": "Init",
+            "addAll": "Add -A",
+            "addNotes": "Add Notes",
+            "commit": "Commit",
+            "pull": "Pull",
+            "push": "Push",
+            "autoSync": "一键同步",
+            "autoSyncRunning": "同步中...",
+            "autoSyncDone": "同步完成",
+            "autoSyncFailed": "同步失败",
+            "clearLog": "清空",
+            "noLog": "尚无输出"
+        },
+        "webLink": {
+            "title": "添加网页链接",
+            "label": "网页链接（每行一个）",
+            "placeholder": "输入一个或多个网页链接，每行一个\n示例：\nhttps://example.com\nhttps://example.org/page",
+            "hintTitle": "提示：",
+            "hintCors": "由于浏览器安全限制，某些网站可能无法直接访问",
+            "fetch": "获取网页内容",
+            "fetching": "获取中..."
+        },
+        "translate": {
+            "title": "翻译",
+            "openDialog": "打开翻译对话框",
+            "inputLanguage": "输入语言",
+            "outputLanguage": "输出语言",
+            "inputText": "输入文本",
+            "outputText": "翻译结果",
+            "inputPlaceholder": "请输入要翻译的文本...",
+            "outputPlaceholder": "翻译结果将显示在这里...",
+            "auto": "自动检测",
+            "swap": "交换语言",
+            "translate": "翻译",
+            "clear": "清空",
+            "cancel": "取消",
+            "history": "翻译历史",
+            "noHistory": "暂无翻译历史",
+            "emptyInput": "请输入要翻译的文本",
+            "noModel": "请选择翻译模型",
+            "noConfig": "未找到模型配置",
+            "error": "翻译失败"
+        },
+        "modelSettings": {
+            "title": "预设设置",
+            "contextCount": "上下文消息数",
+            "contextCountHint": "控制对话历史中包含的消息数量",
+            "temperature": "Temperature",
+            "temperatureHint": "控制生成文本的随机性,值越高越随机",
+            "enableTemperature": "启用 Temperature 调整",
+            "systemPrompt": "临时系统提示词",
+            "systemPromptPlaceholder": "输入临时系统提示词(留空使用全局设置)",
+            "systemPromptHint": "仅在当前会话中生效",
+            "presets": "预设",
+            "selectPreset": "-- 选择预设 --",
+            "noPresets": "暂无预设",
+            "presetName": "预设名称",
+            "savePreset": "保存当前设置",
+            "updatePreset": "更新预设",
+            "deletePreset": "删除预设",
+            "confirmDelete": "确定要删除此预设吗?",
+            "enterPresetName": "请输入预设名称",
+            "presetSaved": "预设已保存",
+            "presetUpdated": "预设已更新",
+            "presetDeleted": "预设已删除",
+            "reset": "重置",
+            "apply": "应用",
+            "cancel": "取消",
+            "settingsApplied": "模型设置已应用",
+            "showPresetManager": "显示预设管理",
+            "hidePresetManager": "隐藏预设管理",
+            "enableModelSelection": "启用模型选择",
+            "enableMultiModel": "多模型模式",
+            "modelSelectionHint": "启用后，应用预设时会自动切换到选择的模型",
+            "chatMode": "聊天模式",
+            "chatModeHint": "选择聊天模式，只有问答模式支持多模型",
+            "onlyAskMode": "仅问答模式可用",
+            "model": "模型",
+            "multiModel": "多模型",
+            "presetMenu": "预设管理",
+            "enableThinking": "思考",
+            "createNewPreset": "新建预设",
+            "editPreset": "编辑预设",
+            "searchModels": "搜索模型",
+            "searchPresets": "搜索预设",
+            "noResults": "无匹配结果",
+            "unsavedChanges": "未保存的更改",
+            "confirmClose": "您有未保存的更改，是否保存预设？"
+        },
+        "input": {
+            "placeholder": "输入消息... (可拖入文档、块或粘贴图片)"
+        },
+        "prompt": {
+            "title": "提示词",
+            "new": "新建提示词",
+            "edit": "编辑提示词",
+            "create": "新建提示词",
+            "titleLabel": "标题",
+            "contentLabel": "内容",
+            "titlePlaceholder": "输入提示词标题",
+            "contentPlaceholder": "输入提示词内容",
+            "save": "保存",
+            "cancel": "取消",
+            "manage": "管理",
+            "delete": "删除",
+            "empty": "暂无提示词"
+        },
+        "session": {
+            "title": "会话管理",
+            "history": "会话历史",
+            "new": "新建会话",
+            "empty": "暂无历史会话",
+            "today": "今天",
+            "yesterday": "昨天",
+            "daysAgo": "天前",
+            "delete": "删除",
+            "save": "保存会话",
+            "load": "加载会话",
+            "pin": "钉住",
+            "unpin": "取消钉住",
+            "pinned": "已钉住会话",
+            "unpinned": "已取消钉住",
+            "rename": "重命名",
+            "renameSuccess": "重命名成功",
+            "titlePlaceholder": "请输入会话标题",
+            "export": "导出到文件",
+            "exportSuccess": "会话已导出",
+            "saveToNote": {
+                "title": "保存到笔记",
+                "documentName": "文档名称",
+                "documentNamePlaceholder": "留空则自动生成",
+                "notebook": "笔记本",
+                "path": "路径",
+                "pathPlaceholder": "点击选择路径",
+                "selectPath": "选择路径",
+                "currentPath": "当前路径",
+                "confirm": "确定",
+                "cancel": "取消",
+                "searching": "搜索中...",
+                "useCurrentDoc": "使用当前文档路径",
+                "openAfterSave": "保存后打开笔记"
+            }
+        },
+        "context": {
+            "title": "上下文文档",
+            "content": "上下文内容",
+            "addDocument": "添加文档",
+            "remove": "移除",
+            "open": "打开"
+        },
+        "attachment": {
+            "title": "附件",
+            "remove": "移除附件",
+            "previewTitle": "图片预览"
+        },
+        "edit": {
+            "title": "编辑操作",
+            "blockId": "块ID",
+            "insertBlock": "插入块",
+            "insertContent": "插入内容",
+            "before": "之前",
+            "after": "之后",
+            "noChanges": "无更改",
+            "changes": "更改内容",
+            "applying": "应用中..."
+        },
+        "diff": {
+            "modeUnified": "对比模式",
+            "modeSplit": "分栏模式",
+            "wrapOn": "开启换行",
+            "wrapOff": "关闭换行",
+            "expandContext": "展开上下文",
+            "collapseContext": "收起上下文",
+            "collapsedLines": "… 已折叠 {count} 行",
+            "lineNumbers": "行号",
+            "showMore": "展开更多",
+            "showLess": "收起"
+        },
+        "search": {
+            "title": "搜索文档",
+            "placeholder": "输入关键词搜索，留空显示当前文档",
+            "add": "添加到上下文",
+            "noResults": "未找到相关文档",
+            "searching": "搜索中...",
+            "currentDoc": "当前文档",
+            "noCurrentDoc": "未找到当前文档"
+        },
+        "errors": {
+            "imageOnly": "只支持图片文件",
+            "imageTooLarge": "图片文件过大，最大支持 10MB",
+            "imageDownloadFailed": "下载图片失败",
+            "imageCopyFailed": "复制图片失败，请尝试下载后复制",
+            "textAndImageOnly": "只支持文本文件和图片文件",
+            "fileTooLarge": "文件过大，文本文件最大 5MB，图片最大 10MB",
+            "addImageFailed": "添加图片失败",
+            "addFileFailed": "添加文件失败",
+            "noProvider": "请先在设置中配置AI平台",
+            "noApiKey": "请先在设置中配置 API Key",
+            "noModel": "请选择一个模型",
+            "copyFailed": "复制失败",
+            "addDocumentFailed": "添加文档失败",
+            "saveSessionFailed": "保存会话失败",
+            "savePromptFailed": "保存提示词失败",
+            "emptySession": "当前会话为空，无需保存",
+            "emptyPromptContent": "标题和内容不能为空",
+            "addBlockFailed": "添加失败",
+            "addBlockContentFailed": "添加块失败",
+            "openDocumentFailed": "打开文档失败",
+            "generating": "正在生成中，请稍候...",
+            "noUserMessage": "没有找到用户消息",
+            "noMessage": "消息不存在",
+            "requestFailed": "AI 请求失败",
+            "applyEditFailed": "应用编辑失败",
+            "getBlockFailed": "获取块内容失败",
+            "autoUploadImageFailed": "自动上传图片失败",
+            "addSelectionFailed": "未获取到可提交的选中文本",
+            "addToCodexContextFailed": "提交到 Codex 引用失败"
+        },
+        "success": {
+            "copySuccess": "已复制",
+            "copyMarkdownSuccess": "对话已复制为 Markdown",
+            "copyImageUrl": "已复制图片URL",
+            "copyWebMarkdown": "已复制网页Markdown内容",
+            "copyFileContent": "已复制文件内容",
+            "clearSuccess": "对话已清空",
+            "documentExists": "该文档已在上下文中",
+            "blockExists": "该内容已在上下文中",
+            "addPromptSuccess": "已添加自定义平台",
+            "deletePromptSuccess": "已删除平台",
+            "savePromptTemplateSuccess": "提示词已保存",
+            "deletePromptTemplateSuccess": "提示词已删除",
+            "saveSessionSuccess": "会话已保存",
+            "saveToNoteSuccess": "会话已保存到笔记",
+            "applyEditSuccess": "编辑已应用",
+            "insertBlockSuccess": "新块已插入",
+            "rejectEditSuccess": "已拒绝编辑",
+            "imageAutoUploaded": "图片已自动添加为附件",
+            "submittedToCodex": "已添加到 Codex 引用",
+            "imageDownloadSuccess": "图片下载成功",
+            "imageCopiedToClipboard": "图片已复制到剪贴板"
+        },
+        "confirm": {
+            "clearChat": {
+                "title": "清空对话",
+                "message": "当前会话有未保存的更改，确定要清空吗？"
+            },
+            "switchSession": {
+                "title": "切换会话",
+                "message": "当前会话有未保存的更改，是否保存？"
+            },
+            "deleteSession": {
+                "title": "删除会话",
+                "message": "确定要删除这个会话吗？此操作无法撤销。"
+            },
+            "deletePrompt": {
+                "title": "删除提示词",
+                "message": "确定要删除这个提示词吗？"
+            },
+            "deletePlatform": {
+                "title": "删除平台",
+                "message": "确定要删除平台 \"${platformName}\" 吗？"
+            },
+            "deleteMessage": {
+                "title": "删除消息",
+                "message": "确定要删除这条消息吗？"
+            }
+        }
+    },
+    "platform": {
+        "builtIn": {
+            "gemini": "Gemini",
+            "deepseek": "DeepSeek",
+            "moonshot": "月之暗面 (Kimi)",
+            "openai": "OpenAI",
+            "volcano": "火山引擎",
+            "v3Description": "为 OpenAI ChatGPT、Gemini、Claude、DeepSeek、Grok 等提供稳定可靠的 API 直连中转服务"
+        },
+        "select": "请选择平台",
+        "selectHint": "请选择一个平台以查看或编辑其配置",
+        "unknown": "未知平台",
+        "add": "+ 添加平台",
+        "cancel": "取消",
+        "namePlaceholder": "例如: Claude API, 本地LLM",
+        "nameInputPlaceholder": "输入平台名称",
+        "nameRequired": "请输入平台名称",
+        "management": "平台管理",
+        "noAvailable": "暂无可用平台",
+        "name": "平台名称",
+        "confirmAdd": "确认添加",
+        "visitWebsite": "访问平台官网",
+        "visitWebsiteLabel": "访问平台",
+        "editName": "编辑名称",
+        "type": {
+            "builtin": "内置",
+            "custom": "自定义"
+        },
+        "default": "默认",
+        "apiUrl": "API 地址",
+        "apiUrlHint": "以 / 结尾忽略 v1 版本，以 # 结尾强制使用输入地址",
+        "apiUrlPlaceholder": "输入自定义 API 地址",
+        "builtin": "内置",
+        "custom": "自定义",
+        "advanced": "高级设置",
+        "advancedConfig": {
+            "title": "高级自定义 URL",
+            "description": "为特殊需求自定义模型列表和对话接口的完整 URL",
+            "modelsUrl": "模型列表 URL",
+            "modelsUrlPlaceholder": "留空使用默认接口，例如: https://api.example.com/v1/models",
+            "chatUrl": "对话接口 URL",
+            "chatUrlPlaceholder": "留空使用默认接口，例如: https://api.example.com/v1/chat/completions",
+            "hint": "高级设置允许完全自定义 API 端点，适用于特殊的 API 代理或非标准实现",
+            "formatJson": "格式化 JSON",
+            "jsonFormatted": "JSON 已格式化",
+            "customBodyPlaceholder": "支持嵌套 JSON，例如：\n{\n  \"key\": \"value\",\n  \"nested\": { \"a\": 1 }\n}",
+            "jsonObjectRequired": "必须是 JSON 对象格式",
+            "jsonInvalid": "JSON 格式错误",
+            "jsonInvalidAt": "JSON 格式错误：第 ${pos} 个字符处"
+        }
+    },
+    "common": {
+        "untitled": "未命名文档",
+        "loading": "加载中...",
+        "save": "保存",
+        "cancel": "取消",
+        "confirm": "确定",
+        "delete": "删除",
+        "edit": "编辑",
+        "add": "添加",
+        "remove": "移除",
+        "close": "关闭",
+        "search": "搜索",
+        "searchAndAdd": "搜索并添加模型",
+        "settings": "设置",
+        "configComplete": "加载配置文件完成",
+        "expand": "展开",
+        "collapse": "折叠",
+        "required": "必填",
+        "back": "返回"
+    },
+    "toolbar": {
+        "aiChat": "AI 问答",
+        "aiChatDialog": "AI 助手",
+        "submitToCodex": "提交给 Codex",
+        "submitToCodexSuccess": "已提交到 Codex 引用",
+        "submitToCodexEmpty": "未找到可提交的内容"
+    },
+    "models": {
+        "fetchSuccess": "成功获取 {count} 个模型",
+        "fetchFailed": "获取模型失败",
+        "addSuccess": "模型已添加",
+        "removeSuccess": "模型已移除",
+        "idRequired": "请输入模型ID",
+        "manual": "手动添加模型",
+        "manualAdd": "+ 手动添加模型",
+        "id": "模型ID *",
+        "idPlaceholder": "例如: gpt-4, gemini-pro",
+        "name": "模型名称（可选）",
+        "namePlaceholder": "不填则使用模型ID",
+        "temperature": "温度 (Temperature)",
+        "maxTokens": "最大 Tokens (-1表示不限制)",
+        "customBody": "自定义参数 (JSON)",
+        "searchPlaceholder": "搜索模型...",
+        "add": "添加",
+        "addModel": "添加模型",
+        "confirmAdd": "确认添加",
+        "selectPlaceholder": "请选择模型",
+        "management": "模型管理",
+        "added": "已添加的模型",
+        "alreadyAdded": "已添加",
+        "capabilities": "模型能力",
+        "thinking": "思考",
+        "vision": "视觉",
+        "imageGeneration": "生图",
+        "toolCalling": "工具调用",
+        "webSearch": "联网搜索",
+        "noMatch": "没有找到匹配的模型",
+        "fetching": "正在获取模型列表..."
+    },
+    "tools": {
+        "category": {
+            "web": "网页工具",
+            "siyuan": "思源笔记"
+        },
+        "selector": {
+            "title": "工具选择",
+            "info": "选择AI可以使用的工具。AI会根据对话内容自动判断何时使用这些工具。（注意：添加工具会增加token数）",
+            "selectAll": "全选",
+            "deselectAll": "取消全选",
+            "selected": "已选择",
+            "parameters": "参数"
+        },
+        "approvalWarning": "请仔细检查参数，确认无误后再批准执行",
+        "autoApprove": {
+            "label": "自动批准",
+            "tooltip": "启用后，此工具调用不需要手动确认",
+            "footerInfo": "可为每个工具单独设置是否自动批准"
+        },
+        "fetch_web_content": {
+            "name": "获取网页内容"
+        },
+        "siyuan_sql_query": {
+            "name": "SQL查询"
+        },
+        "siyuan_database": {
+            "name": "数据库操作"
+        },
+        "siyuan_insert_block": {
+            "name": "插入块"
+        },
+        "siyuan_update_block": {
+            "name": "更新块"
+        },
+        "siyuan_get_block_attrs": {
+            "name": "获取块属性"
+        },
+        "siyuan_set_block_attrs": {
+            "name": "设置块属性"
+        },
+        "siyuan_get_block_content": {
+            "name": "获取块内容"
+        },
+        "siyuan_create_document": {
+            "name": "创建文档"
+        },
+        "siyuan_list_notebooks": {
+            "name": "列出笔记本"
+        },
+        "siyuan_create_notebook": {
+            "name": "创建笔记本"
+        },
+        "siyuan_rename_document": {
+            "name": "重命名文档"
+        },
+        "siyuan_move_documents": {
+            "name": "移动文档"
+        },
+        "siyuan_get_doc_tree": {
+            "name": "获取文档树"
+        },
+        "calling": "正在调用工具",
+        "called": "工具已调用",
+        "result": "工具结果",
+        "waitingApproval": "等待批准",
+        "approve": "批准",
+        "reject": "拒绝"
+    },
+    "multiModel": {
+        "title": "多模型对话",
+        "enabled": "多模型",
+        "enable": "启用多模型",
+        "selectModels": "选择多个模型",
+        "searchModels": "搜索模型",
+        "noResults": "无匹配结果",
+        "selectAll": "全选",
+        "deselectAll": "取消全选",
+        "selected": "已选择",
+        "selectedModels": "已选择模型",
+        "dragToReorder": "拖拽排序",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "remove": "移除",
+        "noModels": "暂无可用模型",
+        "responses": "模型回答",
+        "selectAnswer": "选择此答案",
+        "answerSelected": "已选择",
+        "waitingSelection": "请选择一个满意的答案后再继续对话",
+        "loading": "正在生成...",
+        "error": "生成失败",
+        "thinking": "思考中...",
+        "thinkingToggle": "思考模式",
+        "thinkingLabel": "思考",
+        "decreaseSelectionHint": "点击减少选择次数",
+        "layout": {
+            "card": "卡片视图",
+            "tab": "页签视图"
+        }
+    },
+    "thinking": {
+        "toggle": "💡",
+        "enabled": "思考模式已启用",
+        "disabled": "思考模式已禁用",
+        "effort": {
+            "title": "思考程度",
+            "auto": "默认",
+            "low": "低",
+            "medium": "中",
+            "high": "高"
+        }
+    },
+    "webSearch": {
+        "enabled": "联网搜索已启用",
+        "disabled": "联网搜索已禁用"
+    },
+    "webview": {
+        "urlPlaceholder": "输入 URL 或搜索历史记录...",
+        "actions": {
+            "back": "后退",
+            "forward": "前进",
+            "refresh": "刷新",
+            "openInBrowser": "在默认浏览器打开",
+            "openInNewTab": "在新标签页打开",
+            "openDevtools": "打开开发者工具",
+            "fullscreen": "全屏 (Alt+Y)",
+            "exitFullscreen": "退出全屏 (Esc 或 Alt+Y)"
+        },
+        "search": {
+            "placeholder": "查找...",
+            "prev": "上一个",
+            "next": "下一个",
+            "close": "关闭"
+        },
+        "errors": {
+            "loadFailed": "页面加载失败 (错误代码: {code}): {detail}",
+            "unknown": "未知错误",
+            "redirectLoop": "页面重定向次数过多，可能存在循环重定向问题"
+        }
+    },
+    "migration": {
+        "v3Migrated": "检测到旧的 V3 配置，已迁移为自定义平台",
+        "achuanFallback": "检测到旧平台 Achuan，已自动切换到 OpenAI",
+        "autoSetModelCapabilities": "已自动为现有模型设置能力",
+        "codexAutoConfigured": "已自动完成 Codex CLI 基础配置",
+        "agentsPromptSynced": "检测到工作目录 AGENTS.md 已更新，系统提示词已同步为文件内容",
+        "settingsRecovered": "检测到设置被重置，已自动从备份恢复关键配置（来源：{source}）",
+        "settingsGuarded": "检测到疑似重置写入，已自动保留已有关键设置"
+    },
+    "fullscreen": {
+        "title": "全屏查看",
+        "exit": "退出全屏"
+    }
+}
